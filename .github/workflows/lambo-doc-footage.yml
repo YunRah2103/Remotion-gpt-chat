@@ -1,0 +1,56 @@
+name: Lambo doc footage (encrypted hand-off)
+# Imports S25 V4 phone clips for the brand-story-lamborghini edit with the shared importer and hands them to the
+# editing session as RSA/AES-encrypted, 1-day artifacts (the repo is public; ciphertext only, no media is published).
+on:
+  push:
+    branches: [lambo-doc-footage]
+  workflow_dispatch:
+permissions:
+  contents: write   # draft-release access (tested requirement of the importer)
+  issues: read
+jobs:
+  footage:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        issue: [300, 301, 302, 303, 304, 305, 306]
+    steps:
+      - id: phone
+        uses: YunRah2103/Remotion-gpt-chat/.github/actions/yunex-v4-import@main
+        with:
+          issue_number: ${{ matrix.issue }}
+          token: ${{ github.token }}
+      - name: Encrypt for the editing session
+        env:
+          SRC: ${{ steps.phone.outputs.asset_path }}
+          N: ${{ matrix.issue }}
+          PUB: |
+            -----BEGIN PUBLIC KEY-----
+            MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAtrpqelWKhsH/AjOLouos
+            QmLul7iNerYSSakZ8Z91fmRqdyuqdLwKWEdPSn4MOgc58DATnzLWlR6sIXIDDYjn
+            kwkuTH0vxZFX68YJgjE3XSfbGst1kczLXDpWkYC1UWz/KulcPYvEQdlztt2KUgMG
+            wFikGk0LVqRVOhnX6DJeEf9bc1hFmvLWtSKmt8tXW0W0NMnmZByXDU8FgZaM3/TC
+            bhTNzwra8cbmMqqIanj4+XOTy363MdVZeFw7jCLE1Z3DDWYbG/Qqtwqw6wHP6ESz
+            3UBk2OAhzbRjHQvsr1rLcH7CYvho99G9juxlLvAV3HZzfWXbTjouz4VOFm9r6k3C
+            0CEsXeS7ttsC8LpKAwvFSHQanrqR1Q0PpYq4TQEG8N2c3pxjAgYbdpmdkMFEU9R8
+            uVkP3xIR6Jj7MReiVYu2+4P5anAKx9NFj06CaffNWluniANs9hja7Ju3QYObjTFD
+            Lo6yDmdwDLtZNb1wRLu5bkyWKtdEqcQDRoWf6XliUPhgmJBU+bpOAt1ZkVIUkNIa
+            v0GzOJhN4qY9Ix8zlhsBVoTIL8pAUNFXuO7++KbILKyYKhghjzNSGryplwR7H4Vf
+            bNheItmoHZTsiHZW2ILPfSm2gI9eRjjgerT4VHkW6ght0xlB6GgfiJyvvbLG7YbY
+            efN98zjZpvisRMtAwb4ByWECAwEAAQ==
+            -----END PUBLIC KEY-----
+        run: |
+          set -euo pipefail
+          mkdir -p enc && printf '%s' "$PUB" > pub.pem
+          openssl rand -out key.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:key.bin -in "$SRC" -out "enc/clip-$N.mp4.enc"
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in key.bin -out "enc/clip-$N.key.enc"
+          sha256sum "$SRC" | cut -d' ' -f1 > "enc/clip-$N.sha256"
+          rm -f key.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lambo-clip-${{ matrix.issue }}
+          path: enc/
+          retention-days: 1
+          compression-level: 0
