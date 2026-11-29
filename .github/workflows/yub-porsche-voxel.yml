@@ -1,0 +1,80 @@
+name: YUB Porsche 901 voxel film
+on:
+  push:
+    branches: [yub/porsche-901-voxel-remotion]
+    paths: ['src/PorscheVoxel.tsx','src/Root.tsx','.github/workflows/yub-porsche-voxel.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg espeak-ng
+          npm ci --no-audit --no-fund
+          npm run check
+      - name: Moving preview
+        run: |
+          mkdir -p out/porsche
+          npx remotion render src/index.ts Porsche901Voxel out/porsche/preview.mp4 --gl=swangle --codec=h264 --scale=0.4 --concurrency=2
+          ffmpeg -v error -i out/porsche/preview.mp4 -f null -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: porsche-voxel-preview
+          path: out/porsche/preview.mp4
+      - name: Render native master
+        run: |
+          npx remotion render src/index.ts Porsche901Voxel out/porsche/visual.mp4 --gl=swangle --codec=h264 --pixel-format=yuv420p --concurrency=2
+      - name: Create timed narration and final master
+        run: |
+          python - <<'PY'
+          import subprocess as s
+          from pathlib import Path
+          d=Path('out/porsche')
+          lines=[
+            (0,3.5,'The most famous Porsche almost had a different name.'),
+            (3.5,4.5,'In nineteen sixty three, Porsche unveiled its new sports car as the nine oh one.'),
+            (8,4.5,'Peugeot objected to the three digit name with a zero in the middle.'),
+            (12.5,4.5,'In nineteen sixty four, Porsche replaced the zero with a one.'),
+            (17,5,'And the Porsche nine eleven became an automotive icon.')]
+          inputs=[]; filters=[]
+          for i,(start,duration,line) in enumerate(lines):
+            p=d/f'voice{i}.wav'
+            s.run(['espeak-ng','-v','en-gb','-s','190','-w',str(p),line],check=True)
+            seconds=float(s.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(p)]))
+            speed=max(1,seconds/(duration-.25))
+            inputs+=['-i',str(p)]
+            filters.append(f'[{i+1}:a]aresample=48000,atempo={speed},adelay={int(start*1000)+80}:all=1[v{i}]')
+          filters.append(''.join(f'[v{i}]' for i in range(len(lines)))+'amix=inputs=5:normalize=0,apad,atrim=duration=22,volume=0.8[a]')
+          s.run(['ffmpeg','-y','-i',str(d/'visual.mp4'),*inputs,'-filter_complex',';'.join(filters),'-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-ar','48000','-ac','2','-b:a','192k','-t','22','-movflags','+faststart',str(d/'YUB_Porsche_901_Remotion.mp4')],check=True)
+          PY
+      - name: Verify master and extract review frames
+        run: |
+          cd out/porsche
+          ffmpeg -v error -i YUB_Porsche_901_Remotion.mp4 -f null -
+          ffprobe -v error -count_frames -show_streams -show_format -of json YUB_Porsche_901_Remotion.mp4 > validation.json
+          python - <<'PY'
+          import json
+          d=json.load(open('validation.json'))
+          v=next(s for s in d['streams'] if s['codec_type']=='video')
+          assert (v['width'],v['height'],v['r_frame_rate'],int(v['nb_read_frames']))==(1080,1920,'30/1',660),v
+          assert any(s['codec_type']=='audio' for s in d['streams'])
+          PY
+          for t in 1 5 10 14 19; do ffmpeg -v error -ss "$t" -i YUB_Porsche_901_Remotion.mp4 -frames:v 1 "review-${t}.png"; done
+          sha256sum YUB_Porsche_901_Remotion.mp4 > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YUB-Porsche-901-Remotion
+          path: |
+            out/porsche/YUB_Porsche_901_Remotion.mp4
+            out/porsche/review-*.png
+            out/porsche/validation.json
+            out/porsche/SHA256SUMS
+          retention-days: 30
