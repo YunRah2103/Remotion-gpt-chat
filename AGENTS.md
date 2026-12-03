@@ -60,3 +60,8 @@ For YUNEX edits, see [YUNEX Premium Colour Grades](production/toolkits/YUNEX_PRE
 ## YUNEX real imported car fleet (use for high-detail real cars)
 
 Real attributed GLB models are managed separately from procedural vehicle rigs: `production/assets/imported-cars/catalog.json` and [YUNEX imported-car guide](docs/YUNEX_IMPORTED_CAR_FLEET.md). For a real imported car, run `npm ci && npm run kit:cars:list && npm run kit:cars:fetch -- ferrari-f40`, then use `<ImportedCar id="ferrari-f40" />` inside a ThreeCanvas. Import from `src/yunex/imported-cars` or `src/yunex/modelling-kit`. Do not re-sculpt procedural approximations to match the car or claim the old 35 variants are accurate branded models. Ten attributed models can be fetched with `npm run kit:cars:fetch -- all`; Senna/Manthey require explicit `--allow-review-only` and are not cleared for public release. Preserve original author attribution and model textures, check each source rights record, and run real render/visual QA before calling a film finished. This does not convert imported cars into driving rigs automatically.
+
+
+## ASCII art video production (explicit assignments only)
+
+Start with [ASCII video toolkit](production/toolkits/ascii-video/README.md). Pinned source downloads, licence gates and the separate GitHub Actions source bundle are provided. Prefer ASCII Render MCP or compare with Glyph/ASCIIDEIA/Vidcii; validate real moving output before full production. Preserve existing Remotion compositions and YUNEX worker. Do not claim downloads or rendering success without actual evidence.
