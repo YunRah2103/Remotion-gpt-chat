@@ -1,0 +1,46 @@
+name: ASCII video toolkit - pinned downloads
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'production/toolkits/ascii-video/**'
+      - '.github/workflows/ascii-video-toolkit.yml'
+permissions:
+  contents: read
+jobs:
+  source-download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download exact licensed upstream commits
+        run: python production/toolkits/ascii-video/fetch_tools.py --out "${RUNNER_TEMP}/ascii-tools"
+      - name: Validate archive SHA256 and license files
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,pathlib,tarfile
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"ascii-tools"
+          report=json.loads((p/"manifest.json").read_text())
+          assert len(report)==4
+          for t in report:
+              f=p/t["archive"]
+              with f.open("rb") as handle:
+                  assert hashlib.file_digest(handle,"sha256").hexdigest()==t["sha256"]
+              with tarfile.open(f) as tar:
+                  assert any(x.name.rstrip("/").split("/")[-1].upper() in ("LICENSE","LICENSE.MD","LICENSE.TXT") for x in tar.getmembers()), t["id"]
+          print("Four verified source archives; runtime installation/rendering not tested.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ascii-video-toolkit-pinned-sources
+          path: |
+            ${{ runner.temp }}/ascii-tools/*.tar.gz
+            ${{ runner.temp }}/ascii-tools/manifest.json
+          if-no-files-found: error
+          retention-days: 30
