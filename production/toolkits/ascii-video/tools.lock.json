@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "tools": [
+    {
+      "id": "ascii-render",
+      "repo": "xand0dev/ascii-render",
+      "sha": "3ca8224b7b002b3b6a057b4cb29080e6298ccdb3",
+      "license": "MIT",
+      "download": true
+    },
+    {
+      "id": "glyph",
+      "repo": "seatedro/glyph",
+      "sha": "0db1517c3f844e731ce3f5c59d73638e151cbc56",
+      "license": "GPL-2.0 (see upstream LICENSE)",
+      "download": true
+    },
+    {
+      "id": "asciideia",
+      "repo": "HAKORADev/ASCIIDEIA",
+      "sha": "88d8fef65d5c0e837add70a439e32efe7187e9e5",
+      "license": "MIT",
+      "download": true
+    },
+    {
+      "id": "vidcii",
+      "repo": "mouhib02/vidcii",
+      "sha": "7054eab0c1166da8142fc397db308e9b639f4723",
+      "license": "MIT",
+      "download": true
+    },
+    {
+      "id": "ascii-video",
+      "repo": "Wodlie/ascii-video",
+      "sha": "532e5d8180782e8281a27c9fe05bf2d314eac5c7",
+      "license": "Unverified: LICENSE not found at pinned commit; do not redistribute or use in production without permission",
+      "download": false
+    }
+  ]
+}
