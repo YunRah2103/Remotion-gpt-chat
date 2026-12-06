@@ -1,0 +1,45 @@
+name: ChatGPT Overhaul V2 — reproduce film
+on:
+  push:
+    branches:
+      - productions/chatgpt-overhaul-v2
+    paths:
+      - 'production/projects/chatgpt-overhaul-v2/**'
+      - '.github/workflows/chatgpt-overhaul-v2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: production/projects/chatgpt-overhaul-v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2 fonts-dejavu-core
+      - run: pip install -r requirements.txt
+      - name: Opening variants
+        run: |
+          for v in 0 1 2; do python film.py --variant "$v" --width 960 --seconds 3 --out "opening-$v.mp4"; done
+      - name: Master render
+        run: python film.py --out final.mp4
+      - name: Validate
+        run: |
+          ffmpeg -v error -xerror -i final.mp4 -f null -
+          ffprobe -v error -count_frames -show_streams -show_format -of json final.mp4 > qa.json
+          python -c 'import json; from fractions import Fraction; d=json.load(open("qa.json")); v=next(s for s in d["streams"] if s["codec_type"]=="video"); a=next(s for s in d["streams"] if s["codec_type"]=="audio"); assert (v["width"],v["height"],v["codec_name"],v["pix_fmt"],int(v["nb_read_frames"]),Fraction(v["avg_frame_rate"]))==(1920,1080,"h264","yuv420p",1800,60); assert abs(float(d["format"]["duration"])-30)<0.01; assert a["channels"]==2'
+          sha256sum final.mp4 > final.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-overhaul-v2
+          path: |
+            production/projects/chatgpt-overhaul-v2/*.mp4
+            production/projects/chatgpt-overhaul-v2/qa.json
+            production/projects/chatgpt-overhaul-v2/final.sha256
+          retention-days: 7
+          if-no-files-found: error
