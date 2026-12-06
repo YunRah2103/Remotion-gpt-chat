@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "verified": "2026-12-06",
+  "tools": [
+    {
+      "id": "hyperframes",
+      "repo": "https://github.com/heygen-com/hyperframes.git",
+      "commit": "96c077a702a2b3a34edf2f1ad53cd871a0e5dbb4"
+    },
+    {
+      "id": "givemotion",
+      "repo": "https://github.com/givemotion/givemotion.git",
+      "commit": "49aed57f50b316b47fb5f641bcf0c6c22d6cf04c"
+    },
+    {
+      "id": "motion-canvas",
+      "repo": "https://github.com/motion-canvas/motion-canvas.git",
+      "commit": "7b91435c301d530351dcf5ebb91dd139c002e405"
+    },
+    {
+      "id": "skia-python",
+      "repo": "https://github.com/skia-python/skia-python.git",
+      "commit": "03b0a99009f2598f83c610b6df08f34eeeb28f25"
+    },
+    {
+      "id": "gsap",
+      "repo": "https://github.com/greensock/GSAP.git",
+      "commit": "5e6c35ff8eedea12d4f229129def635277d8b0f2"
+    },
+    {
+      "id": "three",
+      "repo": "https://github.com/mrdoob/three.js.git",
+      "commit": "ac926522cc6c56dbf89c9d914791da28367b4b31"
+    },
+    {
+      "id": "postprocessing",
+      "repo": "https://github.com/pmndrs/postprocessing.git",
+      "commit": "a1f103559d15cf56cbcbb15d4373711b09418f3f"
+    }
+  ]
+}

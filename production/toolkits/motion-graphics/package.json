@@ -1,0 +1,14 @@
+{
+  "name": "motion-graphics-agent-kit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "node render.mjs --width 540 --height 960 --fps 60 --seconds 3 --out out/preview.mp4",
+    "render": "node render.mjs --width 1080 --height 1920 --fps 60 --seconds 3 --out out/master.mp4"
+  },
+  "dependencies": {
+    "three": "0.179.1",
+    "gsap": "3.13.0",
+    "playwright": "1.51.1"
+  }
+}

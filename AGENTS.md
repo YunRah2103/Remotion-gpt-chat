@@ -65,3 +65,7 @@ Real attributed GLB models are managed separately from procedural vehicle rigs: 
 ## ASCII art video production (explicit assignments only)
 
 Start with [ASCII video toolkit](production/toolkits/ascii-video/README.md). Pinned source downloads, licence gates and the separate GitHub Actions source bundle are provided. Prefer ASCII Render MCP or compare with Glyph/ASCIIDEIA/Vidcii; validate real moving output before full production. Preserve existing Remotion compositions and YUNEX worker. Do not claim downloads or rendering success without actual evidence.
+
+## Motion graphics (explicit assignments only)
+
+Read [Motion graphics toolkit](production/toolkits/motion-graphics/README.md) and its [agent guide](production/toolkits/motion-graphics/AGENTS.md). Standalone Three.js/GSAP frame-seek renderer, native 60 FPS preview/master, pinned optional HyperFrames, GiveMotion, Motion Canvas, Skia and postprocessing sources. Use GitHub Actions or local shell without Codex; keep existing Remotion/ASCII/YUNEX pipelines unchanged. Verify actual moving outputs before claiming quality; no paid services or automatic publication.

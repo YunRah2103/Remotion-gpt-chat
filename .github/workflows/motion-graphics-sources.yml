@@ -1,0 +1,38 @@
+name: Motion graphics — pinned source download
+on:
+  workflow_dispatch:
+    inputs:
+      tool:
+        description: Optional engine to acquire (source only)
+        type: choice
+        required: true
+        options:
+          - hyperframes
+          - givemotion
+          - motion-canvas
+          - skia-python
+          - gsap
+          - three
+          - postprocessing
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python production/toolkits/motion-graphics/fetch_tools.py --tool "$ENGINE" --out "${RUNNER_TEMP}/motion-source"
+        env:
+          ENGINE: ${{ inputs.tool }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motion-source-${{ inputs.tool }}
+          path: |
+            ${{ runner.temp }}/motion-source/source.tar.gz
+            ${{ runner.temp }}/motion-source/receipt.json
+          if-no-files-found: error
+          retention-days: 7

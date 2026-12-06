@@ -1,0 +1,7 @@
+import * as THREE from 'three';
+export function rng(seed=77){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
+export const clamp=x=>Math.max(0,Math.min(1,x));
+export const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+export function starField(count=650){const rand=rng(73),a=new Float32Array(count*3);for(let i=0;i<a.length;i+=3){a[i]=(rand()-.5)*24;a[i+1]=(rand()-.5)*24;a[i+2]=-2-rand()*16}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));return new THREE.Points(g,new THREE.PointsMaterial({color:0x4f9db4,size:.025,transparent:true,opacity:.55}))}
+export function orbitRing(radius,tube,color,tilt){const m=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,12,160),new THREE.MeshBasicMaterial({color}));m.rotation.set(...tilt);return m}
+export function orbitDots(count=220){const rand=rng(18),a=new Float32Array(count*3),params=[];for(let i=0;i<count;i++)params.push([rand()*Math.PI*2,1.5+rand()*.55,(rand()-.5)*.5,.35+rand()*.8]);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(a,3));const dots=new THREE.Points(geo,new THREE.PointsMaterial({color:0x55dfff,size:.032,transparent:true,opacity:.83}));return {dots,seek(t){for(let i=0;i<count;i++){const [phase,r,y,s]=params[i],q=phase+t*s;a[3*i]=Math.cos(q)*r;a[3*i+1]=Math.sin(q)*r*.6+y;a[3*i+2]=Math.sin(q)*r*.55;}geo.attributes.position.needsUpdate=true;}}}

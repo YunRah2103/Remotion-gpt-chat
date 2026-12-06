@@ -1,0 +1,42 @@
+name: Motion graphics — native render
+on:
+  workflow_dispatch:
+    inputs:
+      master:
+        description: Render full 1080x1920 master as well as preview
+        type: boolean
+        default: false
+  push:
+    paths:
+      - 'production/toolkits/motion-graphics/**'
+      - '.github/workflows/motion-graphics-render.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: production/toolkits/motion-graphics
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm install --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: npm run preview
+      - if: github.event_name == 'workflow_dispatch' && inputs.master
+        run: npm run render
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motion-graphics-video
+          path: |
+            production/toolkits/motion-graphics/out/*.mp4
+            production/toolkits/motion-graphics/out/*.json
+            production/toolkits/motion-graphics/out/*.sha256
+            production/toolkits/motion-graphics/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
