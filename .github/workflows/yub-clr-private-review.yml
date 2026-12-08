@@ -1,0 +1,49 @@
+name: YUB CLR archival private review
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/yub-clr-private-review.yml']
+permissions:
+  contents: write
+  issues: read
+jobs:
+  import:
+    if: github.actor == 'YunRah2103' && github.event.sender.id == 239020443
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Wait briefly for the already queued phone jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 16); do
+            ready=0
+            for issue in 307 308; do
+              if gh api "/repos/YunRah2103/Remotion-gpt-chat/issues/$issue/comments" --jq '.[].body' | grep -q '^YUNEX_PHONE_DONE_V4'; then ready=$((ready+1)); fi
+            done
+            if [ "$ready" -eq 2 ]; then exit 0; fi
+            sleep 25
+          done
+          exit 1
+      - id: crash
+        uses: ./.github/actions/yunex-v4-import
+        with:
+          issue_number: '307'
+          token: ${{ github.token }}
+          destination: work/clr-review
+      - id: webber
+        uses: ./.github/actions/yunex-v4-import
+        with:
+          issue_number: '308'
+          token: ${{ github.token }}
+          destination: work/clr-review
+      - name: Temporary authenticated editing handoff; no public Release or social publishing
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: yub-clr-private-editing-sources
+          path: work/clr-review/*.mp4
+          if-no-files-found: error
+          retention-days: 1
