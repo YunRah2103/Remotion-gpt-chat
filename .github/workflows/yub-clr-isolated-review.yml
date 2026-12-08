@@ -1,0 +1,54 @@
+name: YUB CLR isolated private edit review
+on:
+  push:
+    branches: [yub-clr-1999-private-edit]
+    paths: ['.github/workflows/yub-clr-isolated-review.yml']
+permissions:
+  contents: write
+  issues: read
+  actions: write
+jobs:
+  import:
+    if: github.actor == 'YunRah2103' && github.event.sender.id == 239020443
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Stop the obsolete import and unrelated automatic render
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for run in 48091762620 48091762796; do
+            status=$(gh api "/repos/YunRah2103/Remotion-gpt-chat/actions/runs/$run" --jq .status)
+            if [ "$status" != completed ]; then gh api --method POST "/repos/YunRah2103/Remotion-gpt-chat/actions/runs/$run/cancel"; fi
+          done
+      - name: Wait for the corrected existing phone job
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 16); do
+            if gh api '/repos/YunRah2103/Remotion-gpt-chat/issues/309/comments' --jq '.[].body' | grep -q '^YUNEX_PHONE_DONE_V4'; then exit 0; fi
+            sleep 25
+          done
+          exit 1
+      - id: crash
+        uses: ./.github/actions/yunex-v4-import
+        with:
+          issue_number: '309'
+          token: ${{ github.token }}
+          destination: work/clr-review
+      - id: webber
+        uses: ./.github/actions/yunex-v4-import
+        with:
+          issue_number: '308'
+          token: ${{ github.token }}
+          destination: work/clr-review
+      - name: Temporary authenticated review handoff; no public Release or social publishing
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: yub-clr-private-editing-sources
+          path: work/clr-review/*.mp4
+          if-no-files-found: error
+          retention-days: 1
